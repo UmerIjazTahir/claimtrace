@@ -1,122 +1,90 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import { api } from "./api";
 
-function App() {
-  const [count, setCount] = useState(0)
+function AuthForm({ isRegister, onLogin }) {
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  async function submit(e) {
+    e.preventDefault();
+    setError("");
+    if (!form.email.trim() || !form.password || (isRegister && !form.name.trim())) {
+      return setError("Saare fields bharen");
+    }
+    if (isRegister && form.password.length < 8) {
+      return setError("Password kam az kam 8 characters ka ho");
+    }
+    setLoading(true);
+    try {
+      const body = isRegister ? form : { email: form.email, password: form.password };
+      const data = await api(isRegister ? "/auth/register" : "/auth/login", "POST", body);
+      localStorage.setItem("token", data.token);
+      onLogin(data.user);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <form className="card" onSubmit={submit} noValidate>
+      <h1>ClaimTrace</h1>
+      <h2>{isRegister ? "Register" : "Login"}</h2>
+      {isRegister && <input name="name" placeholder="Name" value={form.name} onChange={change} />}
+      <input name="email" type="email" placeholder="Email" value={form.email} onChange={change} />
+      <input name="password" type="password" placeholder="Password" value={form.password} onChange={change} />
+      {error && <p className="error">{error}</p>}
+      <button disabled={loading}>{loading ? "Please wait..." : isRegister ? "Register" : "Login"}</button>
+      <Link to={isRegister ? "/login" : "/register"}>
+        {isRegister ? "Account hai? Login" : "Naya account banayen"}
+      </Link>
+    </form>
+  );
 }
 
-export default App
+function Home({ user, onLogout }) {
+  return (
+    <div className="card">
+      <h2>Welcome, {user.name}</h2>
+      <p>Login successful. Role: {user.role}</p>
+      <button onClick={onLogout}>Logout</button>
+    </div>
+  );
+}
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(() => !!localStorage.getItem("token"));
+
+  // Refresh ke baad bhi login rahe
+  useEffect(() => {
+    if (!localStorage.getItem("token")) return;
+    api("/auth/me")
+      .then(setUser)
+      .catch(() => { })
+      .finally(() => setChecking(false));
+  }, []);
+
+  function logout() {
+    localStorage.removeItem("token");
+    setUser(null);
+  }
+
+  if (checking) return <p>Loading...</p>;
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={user ? <Navigate to="/" /> : <AuthForm key="login" onLogin={setUser} />} />
+        <Route path="/register" element={user ? <Navigate to="/" /> : <AuthForm key="register" isRegister onLogin={setUser} />} />
+        <Route path="/" element={user ? <Home user={user} onLogout={logout} /> : <Navigate to="/login" />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
