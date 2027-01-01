@@ -5,6 +5,7 @@ from admin import router as admin_router
 from articles import router as articles_router
 from auth import router as auth_router
 from claims import router as claims_router
+from reports import evidence_router, reports_router
 from user_profile import router as profile_router
 
 app = FastAPI(title="ClaimTrace")
@@ -17,11 +18,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth_router)
-app.include_router(profile_router)
-app.include_router(admin_router)
-app.include_router(articles_router)
-app.include_router(claims_router)
+for router in [auth_router, profile_router, admin_router, articles_router,
+               claims_router, reports_router, evidence_router]:
+    app.include_router(router)
 
 
 @app.get("/health")
