@@ -47,13 +47,13 @@ export default function Claims() {
         e.preventDefault();
         setError("");
         setSuccess("");
-        if (!form.article_id) return setError("Article chunen");
-        if (form.text.trim().length < 5) return setError("Claim kam az kam 5 characters ka ho");
+        if (!form.article_id) return setError("Select an article");
+        if (form.text.trim().length < 5) return setError("Claim must be at least 5 characters");
         setSaving(true);
         try {
             const body = { ...form, article_id: Number(form.article_id) };
             await api(editId ? `/claims/${editId}` : "/claims", editId ? "PUT" : "POST", body);
-            setSuccess(editId ? "Claim update ho gaya" : "Claim add ho gaya");
+            setSuccess(editId ? "Claim updated" : "Claim added");
             reset();
             await load();
         } catch (err) {
@@ -72,7 +72,7 @@ export default function Claims() {
     }
 
     async function remove(c) {
-        if (!window.confirm("Yeh claim delete karna hai?")) return;
+        if (!window.confirm("Delete this claim?")) return;
         setError("");
         setSuccess("");
         try {
@@ -95,7 +95,7 @@ export default function Claims() {
             <form onSubmit={save} noValidate>
                 <h3>{editId ? "Edit Claim" : "Add Claim"}</h3>
                 <select name="article_id" value={form.article_id} onChange={change}>
-                    <option value="">Article chunen</option>
+                    <option value="">Select an article</option>
                     {articles.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
                 </select>
                 <textarea name="text" rows="3" placeholder="Claim" value={form.text} onChange={change} />
@@ -133,7 +133,7 @@ export default function Claims() {
             </form>
 
             {loading && <p>Loading...</p>}
-            {!loading && list.length === 0 && <p>Koi claim nahi mila</p>}
+            {!loading && list.length === 0 && <p>No claims found</p>}
             {list.map((c) => (
                 <div key={c.id} className="item">
                     <b>{c.text}</b>

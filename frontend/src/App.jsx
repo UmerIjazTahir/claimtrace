@@ -20,10 +20,10 @@ function AuthForm({ isRegister, onLogin }) {
     e.preventDefault();
     setError("");
     if (!form.email.trim() || !form.password || (isRegister && !form.name.trim())) {
-      return setError("Saare fields bharen");
+      return setError("Please fill in all fields");
     }
     if (isRegister && form.password.length < 8) {
-      return setError("Password kam az kam 8 characters ka ho");
+      return setError("Password must be at least 8 characters");
     }
     setLoading(true);
     try {
@@ -48,7 +48,7 @@ function AuthForm({ isRegister, onLogin }) {
       {error && <p className="error">{error}</p>}
       <button disabled={loading}>{loading ? "Please wait..." : isRegister ? "Register" : "Login"}</button>
       <Link to={isRegister ? "/login" : "/register"}>
-        {isRegister ? "Account hai? Login" : "Naya account banayen"}
+        {isRegister ? "Have an account? Login" : "Create a new account"}
       </Link>
     </form>
   );

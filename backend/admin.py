@@ -10,7 +10,7 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 
 def require_admin(user: User = Depends(get_current_user)):
     if user.role != "admin":
-        raise HTTPException(403, "Sirf admin ko ijazat hai")
+        raise HTTPException(403, "Only admins are allowed")
     return user
 
 
@@ -22,10 +22,10 @@ def list_users(admin: User = Depends(require_admin), db: Session = Depends(get_d
 @router.delete("/users/{user_id}")
 def delete_user(user_id: int, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     if user_id == admin.id:
-        raise HTTPException(400, "Aap apna account delete nahi kar sakte")
+        raise HTTPException(400, "You cannot delete your own account")
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(404, "User not found")
     db.delete(user)
     db.commit()
-    return {"message": "User delete ho gaya"}
+    return {"message": "User deleted"}

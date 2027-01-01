@@ -47,13 +47,13 @@ export default function Crud({ title, path, parent, fields, filterField, heading
         setError("");
         setSuccess("");
         if (!form[parent.key] || fields.some((f) => !String(form[f.name]).trim())) {
-            return setError("Saare fields bharen");
+            return setError("Please fill in all fields");
         }
         setSaving(true);
         try {
             const body = { ...form, [parent.key]: Number(form[parent.key]) };
             await api(editId ? `${path}/${editId}` : path, editId ? "PUT" : "POST", body);
-            setSuccess(editId ? "Update ho gaya" : "Add ho gaya");
+            setSuccess(editId ? "Updated" : "Added");
             reset();
             await load();
         } catch (err) {
@@ -72,7 +72,7 @@ export default function Crud({ title, path, parent, fields, filterField, heading
     }
 
     async function remove(item) {
-        if (!window.confirm("Delete karna hai?")) return;
+        if (!window.confirm("Delete this record?")) return;
         setError("");
         setSuccess("");
         try {
@@ -126,7 +126,7 @@ export default function Crud({ title, path, parent, fields, filterField, heading
             </form>
 
             {loading && <p>Loading...</p>}
-            {!loading && list.length === 0 && <p>Koi record nahi mila</p>}
+            {!loading && list.length === 0 && <p>No records found</p>}
             {list.map((item) => (
                 <div key={item.id} className="item">
                     <b>{item[heading]}</b> <small>({item[filterField]}, {item.created_at.slice(0, 10)})</small>

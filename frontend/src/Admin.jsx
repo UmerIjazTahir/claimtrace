@@ -16,7 +16,7 @@ export default function Admin({ user }) {
     }, []);
 
     async function remove(target) {
-        if (!window.confirm(`${target.name} ko delete karna hai?`)) return;
+        if (!window.confirm(`Delete ${target.name}?`)) return;
         setError("");
         setSuccess("");
         try {
@@ -34,7 +34,7 @@ export default function Admin({ user }) {
             {loading && <p>Loading...</p>}
             {error && <p className="error">{error}</p>}
             {success && <p className="success">{success}</p>}
-            {!loading && !error && users.length === 0 && <p>Koi user nahi</p>}
+            {!loading && !error && users.length === 0 && <p>No users found</p>}
             {users.map((u) => (
                 <div key={u.id}>
                     <b>{u.name}</b> ({u.role}) <br />

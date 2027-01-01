@@ -15,7 +15,7 @@ def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_
     evidence = db.query(Evidence).join(Claim).join(Article)
     reports = db.query(Report).join(Article)
 
-    # Aam user sirf apna data dekhe, admin sab ka
+    # A normal user sees own data, admin sees everything
     if user.role != "admin":
         mine = Article.user_id == user.id
         articles, claims = articles.filter(mine), claims.filter(mine)

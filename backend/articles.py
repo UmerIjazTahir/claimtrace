@@ -26,12 +26,12 @@ def clean(data):
     values["content"] = data.content.strip()
     values["source_url"] = (data.source_url or "").strip() or None
     if len(values["title"]) < 3 or len(values["content"]) < 10:
-        raise HTTPException(400, "Title ya content bohat chhota hai")
+        raise HTTPException(400, "Title or content is too short")
     url = values["source_url"]
     if url and not url.startswith(("http://", "https://")):
-        raise HTTPException(400, "URL http:// ya https:// se shuru ho")
+        raise HTTPException(400, "URL must start with http:// or https://")
     if data.input_type == "url" and not url:
-        raise HTTPException(400, "Source URL likhen")
+        raise HTTPException(400, "Enter the source URL")
     return values
 
 
@@ -90,4 +90,4 @@ def edit_article(article_id: int, data: ArticleData,
 def delete_article(article_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.delete(own_article(article_id, user, db))
     db.commit()
-    return {"message": "Article delete ho gaya"}
+    return {"message": "Article deleted"}

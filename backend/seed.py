@@ -9,7 +9,7 @@ Base.metadata.create_all(engine)
 db = SessionLocal()
 
 if db.query(User).first():
-    print("Data pehle se mojood hai.")
+    print("Data already exists.")
     raise SystemExit
 
 
@@ -28,7 +28,7 @@ users = [User(
 ) for name in names]
 db.add_all(users)
 
-# (title, claim, verdict, evidence passage, stance) - sab farzi demo data
+# (title, claim, verdict, evidence passage, stance) - fictional demo data
 samples = [
     ("Noorpur air quality worsens", "Noorpur's air quality worsened this week.", "Supported",
      "City monitor readings were higher on five of the last seven days.", "supports"),

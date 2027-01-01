@@ -10,7 +10,7 @@ export async function api(path, method = "GET", body) {
     try {
         res = await fetch(API + path, { method, headers, body: body && JSON.stringify(body) });
     } catch {
-        throw new Error("Server se rabta nahi ho saka");
+        throw new Error("Could not connect to the server");
     }
 
     const data = await res.json().catch(() => ({}));
@@ -19,7 +19,7 @@ export async function api(path, method = "GET", body) {
         const message = Array.isArray(data.detail)
             ? data.detail.map((d) => `${d.loc.at(-1)}: ${d.msg}`).join(", ")
             : data.detail;
-        throw new Error(message || "Kuch ghalat ho gaya");
+        throw new Error(message || "Something went wrong");
     }
     return data;
 }

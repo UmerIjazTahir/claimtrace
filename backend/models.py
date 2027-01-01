@@ -13,7 +13,7 @@ class User(Base):
     name = Column(String(100), nullable=False)
     email = Column(String(150), unique=True, nullable=False)
     password_hash = Column(String(200), nullable=False)
-    role = Column(String(20), nullable=False, default="user")  # user ya admin
+    role = Column(String(20), nullable=False, default="user")  # user or admin
     created_at = Column(DateTime, default=datetime.utcnow)
 
     articles = relationship("Article", back_populates="user", cascade="all, delete-orphan")
@@ -41,8 +41,8 @@ class Claim(Base):
     id = Column(Integer, primary_key=True)
     article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), nullable=False)
     text = Column(Text, nullable=False)
-    claim_type = Column(String(20), nullable=False, default="fact")  # fact ya opinion
-    verdict = Column(String(40))  # shuru mein khali ho sakta hai
+    claim_type = Column(String(20), nullable=False, default="fact")  # fact or opinion
+    verdict = Column(String(40))  # can be empty at first
     created_at = Column(DateTime, default=datetime.utcnow)
 
     article = relationship("Article", back_populates="claims")
@@ -56,7 +56,7 @@ class Evidence(Base):
     claim_id = Column(Integer, ForeignKey("claims.id", ondelete="CASCADE"), nullable=False)
     source_url = Column(String(500), nullable=False)
     passage = Column(Text, nullable=False)
-    stance = Column(String(20), nullable=False)  # supports ya contradicts
+    stance = Column(String(20), nullable=False)  # supports or contradicts
     created_at = Column(DateTime, default=datetime.utcnow)
 
     claim = relationship("Claim", back_populates="evidence")
@@ -68,7 +68,7 @@ class Report(Base):
     id = Column(Integer, primary_key=True)
     article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), nullable=False)
     summary = Column(Text, nullable=False)
-    status = Column(String(20), nullable=False, default="draft")  # draft ya final
+    status = Column(String(20), nullable=False, default="draft")  # draft or final
     created_at = Column(DateTime, default=datetime.utcnow)
 
     article = relationship("Article", back_populates="reports")
