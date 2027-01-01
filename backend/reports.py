@@ -1,4 +1,5 @@
-from typing import Literal
+from datetime import date, datetime, time, timedelta
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -73,14 +74,24 @@ def own_evidence(evidence_id, user, db):
     return item
 
 
+def by_date(query, column, date_from, date_to):
+    if date_from:
+        query = query.filter(column >= datetime.combine(date_from, time.min))
+    if date_to:
+        query = query.filter(column < datetime.combine(date_to + timedelta(days=1), time.min))
+    return query
+
+
 @reports_router.get("")
 def list_reports(search: str = "", status: str = "",
+                 date_from: Optional[date] = None, date_to: Optional[date] = None,
                  user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     query = db.query(Report).join(Article).filter(Article.user_id == user.id)
     if search:
         query = query.filter(Report.summary.contains(search) | Article.title.contains(search))
     if status:
         query = query.filter(Report.status == status)
+    query = by_date(query, Report.created_at, date_from, date_to)
     return [report_dict(r) for r in query.order_by(Report.created_at.desc()).all()]
 
 
@@ -117,12 +128,14 @@ def delete_report(report_id: int, user: User = Depends(get_current_user), db: Se
 
 @evidence_router.get("")
 def list_evidence(search: str = "", stance: str = "",
+                  date_from: Optional[date] = None, date_to: Optional[date] = None,
                   user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     query = db.query(Evidence).join(Claim).join(Article).filter(Article.user_id == user.id)
     if search:
         query = query.filter(Evidence.passage.contains(search) | Claim.text.contains(search))
     if stance:
         query = query.filter(Evidence.stance == stance)
+    query = by_date(query, Evidence.created_at, date_from, date_to)
     return [evidence_dict(e) for e in query.order_by(Evidence.created_at.desc()).all()]
 
 
