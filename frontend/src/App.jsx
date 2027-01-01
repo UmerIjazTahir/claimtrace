@@ -5,6 +5,8 @@ import Profile from "./Profile";
 import Admin from "./Admin";
 import Articles from "./Articles";
 import Claims from "./Claims";
+import Reports from "./Reports";
+import Evidence from "./Evidence";
 
 function AuthForm({ isRegister, onLogin }) {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -58,6 +60,8 @@ function Home({ user, onLogout }) {
       <p>Role: {user.role}</p>
       <Link to="/articles">My Articles</Link>
       <Link to="/claims">My Claims</Link>
+      <Link to="/evidence">My Evidence</Link>
+      <Link to="/reports">My Reports</Link>
       <Link to="/profile">My Profile</Link>
       {user.role === "admin" && <Link to="/admin">Manage Users</Link>}
       <button onClick={onLogout}>Logout</button>
@@ -85,15 +89,19 @@ export default function App() {
 
   if (checking) return <p>Loading...</p>;
 
+  const guard = (page) => (user ? page : <Navigate to="/login" />);
+
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" /> : <AuthForm key="login" onLogin={setUser} />} />
         <Route path="/register" element={user ? <Navigate to="/" /> : <AuthForm key="register" isRegister onLogin={setUser} />} />
-        <Route path="/" element={user ? <Home user={user} onLogout={logout} /> : <Navigate to="/login" />} />
-        <Route path="/profile" element={user ? <Profile user={user} onUpdate={setUser} /> : <Navigate to="/login" />} />
-        <Route path="/articles" element={user ? <Articles /> : <Navigate to="/login" />} />
-        <Route path="/claims" element={user ? <Claims /> : <Navigate to="/login" />} />
+        <Route path="/" element={guard(<Home user={user} onLogout={logout} />)} />
+        <Route path="/profile" element={guard(<Profile user={user} onUpdate={setUser} />)} />
+        <Route path="/articles" element={guard(<Articles />)} />
+        <Route path="/claims" element={guard(<Claims />)} />
+        <Route path="/evidence" element={guard(<Evidence />)} />
+        <Route path="/reports" element={guard(<Reports />)} />
         <Route path="/admin" element={user?.role === "admin" ? <Admin user={user} /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
