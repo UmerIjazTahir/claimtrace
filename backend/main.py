@@ -5,12 +5,12 @@ from admin import router as admin_router
 from articles import router as articles_router
 from auth import router as auth_router
 from claims import router as claims_router
+from dashboard import router as dashboard_router
 from reports import evidence_router, reports_router
 from user_profile import router as profile_router
 
 app = FastAPI(title="ClaimTrace")
 
-# React frontend ko backend se baat karne ki ijazat
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -19,7 +19,7 @@ app.add_middleware(
 )
 
 for router in [auth_router, profile_router, admin_router, articles_router,
-               claims_router, reports_router, evidence_router]:
+               claims_router, reports_router, evidence_router, dashboard_router]:
     app.include_router(router)
 
 

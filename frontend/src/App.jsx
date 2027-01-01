@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Link, NavLink } from "react-router-dom";
 import { api } from "./api";
+import Dashboard from "./Dashboard";
 import Profile from "./Profile";
 import Admin from "./Admin";
 import Articles from "./Articles";
@@ -53,27 +54,10 @@ function AuthForm({ isRegister, onLogin }) {
   );
 }
 
-function Home({ user, onLogout }) {
-  return (
-    <div className="card">
-      <h2>Welcome, {user.name}</h2>
-      <p>Role: {user.role}</p>
-      <Link to="/articles">My Articles</Link>
-      <Link to="/claims">My Claims</Link>
-      <Link to="/evidence">My Evidence</Link>
-      <Link to="/reports">My Reports</Link>
-      <Link to="/profile">My Profile</Link>
-      {user.role === "admin" && <Link to="/admin">Manage Users</Link>}
-      <button onClick={onLogout}>Logout</button>
-    </div>
-  );
-}
-
 export default function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(() => !!localStorage.getItem("token"));
 
-  // Refresh ke baad bhi login rahe
   useEffect(() => {
     if (!localStorage.getItem("token")) return;
     api("/auth/me")
@@ -93,18 +77,33 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={user ? <Navigate to="/" /> : <AuthForm key="login" onLogin={setUser} />} />
-        <Route path="/register" element={user ? <Navigate to="/" /> : <AuthForm key="register" isRegister onLogin={setUser} />} />
-        <Route path="/" element={guard(<Home user={user} onLogout={logout} />)} />
-        <Route path="/profile" element={guard(<Profile user={user} onUpdate={setUser} />)} />
-        <Route path="/articles" element={guard(<Articles />)} />
-        <Route path="/claims" element={guard(<Claims />)} />
-        <Route path="/evidence" element={guard(<Evidence />)} />
-        <Route path="/reports" element={guard(<Reports />)} />
-        <Route path="/admin" element={user?.role === "admin" ? <Admin user={user} /> : <Navigate to="/" />} />
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
+      {user && (
+        <nav>
+          <b>ClaimTrace</b>
+          <NavLink to="/" end>Dashboard</NavLink>
+          <NavLink to="/articles">Articles</NavLink>
+          <NavLink to="/claims">Claims</NavLink>
+          <NavLink to="/evidence">Evidence</NavLink>
+          <NavLink to="/reports">Reports</NavLink>
+          <NavLink to="/profile">Profile</NavLink>
+          {user.role === "admin" && <NavLink to="/admin">Users</NavLink>}
+          <button onClick={logout}>Logout</button>
+        </nav>
+      )}
+      <main>
+        <Routes>
+          <Route path="/login" element={user ? <Navigate to="/" /> : <AuthForm key="login" onLogin={setUser} />} />
+          <Route path="/register" element={user ? <Navigate to="/" /> : <AuthForm key="register" isRegister onLogin={setUser} />} />
+          <Route path="/" element={guard(<Dashboard user={user} />)} />
+          <Route path="/profile" element={guard(<Profile user={user} onUpdate={setUser} />)} />
+          <Route path="/articles" element={guard(<Articles />)} />
+          <Route path="/claims" element={guard(<Claims />)} />
+          <Route path="/evidence" element={guard(<Evidence />)} />
+          <Route path="/reports" element={guard(<Reports />)} />
+          <Route path="/admin" element={user?.role === "admin" ? <Admin user={user} /> : <Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </main>
     </BrowserRouter>
   );
 }
