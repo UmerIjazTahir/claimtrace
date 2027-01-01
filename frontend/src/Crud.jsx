@@ -4,10 +4,10 @@ import { api } from "./api";
 
 export default function Crud({ title, path, parent, fields, filterField, heading, details }) {
     const empty = Object.fromEntries([[parent.key, ""], ...fields.map((f) => [f.name, f.options ? f.options[0] : ""])]);
+    const noFilters = { search: "", [filterField]: "", date_from: "", date_to: "" };
     const [list, setList] = useState([]);
     const [parents, setParents] = useState([]);
-    const [search, setSearch] = useState("");
-    const [filter, setFilter] = useState("");
+    const [filters, setFilters] = useState(noFilters);
     const [form, setForm] = useState(empty);
     const [editId, setEditId] = useState(null);
     const [viewId, setViewId] = useState(null);
@@ -17,10 +17,10 @@ export default function Crud({ title, path, parent, fields, filterField, heading
     const [success, setSuccess] = useState("");
     const filterOptions = fields.find((f) => f.name === filterField).options;
 
-    async function load(s = search, f = filter) {
+    async function load(f = filters) {
         setLoading(true);
         try {
-            const query = new URLSearchParams({ search: s, [filterField]: f });
+            const query = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
             setList(await api(`${path}?${query}`));
         } catch (err) {
             setError(err.message);
@@ -35,6 +35,7 @@ export default function Crud({ title, path, parent, fields, filterField, heading
     }, []);
 
     const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+    const filter = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
 
     function reset() {
         setForm(empty);
@@ -113,13 +114,15 @@ export default function Crud({ title, path, parent, fields, filterField, heading
 
             <form onSubmit={(e) => { e.preventDefault(); load(); }}>
                 <h3>Search and Filter</h3>
-                <input placeholder="Keyword" value={search} onChange={(e) => setSearch(e.target.value)} />
-                <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+                <input name="search" placeholder="Keyword" value={filters.search} onChange={filter} />
+                <select name={filterField} value={filters[filterField]} onChange={filter}>
                     <option value="">All</option>
                     {toOptions(filterOptions)}
                 </select>
+                <label>From: <input type="date" name="date_from" value={filters.date_from} onChange={filter} /></label>
+                <label>To: <input type="date" name="date_to" value={filters.date_to} onChange={filter} /></label>
                 <button>Search</button>
-                <button type="button" onClick={() => { setSearch(""); setFilter(""); load("", ""); }}>Clear</button>
+                <button type="button" onClick={() => { setFilters(noFilters); load(noFilters); }}>Clear</button>
             </form>
 
             {loading && <p>Loading...</p>}
