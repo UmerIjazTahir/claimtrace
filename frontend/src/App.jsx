@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
 import { api } from "./api";
 import Profile from "./Profile";
+import Admin from "./Admin";
 
 function AuthForm({ isRegister, onLogin }) {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -54,6 +55,7 @@ function Home({ user, onLogout }) {
       <h2>Welcome, {user.name}</h2>
       <p>Login successful. Role: {user.role}</p>
       <Link to="/profile">My Profile</Link>
+      {user.role === "admin" && <Link to="/admin">Manage Users</Link>}
       <button onClick={onLogout}>Logout</button>
     </div>
   );
@@ -86,6 +88,7 @@ export default function App() {
         <Route path="/register" element={user ? <Navigate to="/" /> : <AuthForm key="register" isRegister onLogin={setUser} />} />
         <Route path="/" element={user ? <Home user={user} onLogout={logout} /> : <Navigate to="/login" />} />
         <Route path="/profile" element={user ? <Profile user={user} onUpdate={setUser} /> : <Navigate to="/login" />} />
+        <Route path="/admin" element={user?.role === "admin" ? <Admin user={user} /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </BrowserRouter>
