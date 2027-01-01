@@ -46,3 +46,27 @@ button {
   color: #16a34a;
   margin: 0;
 }
+
+.wide {
+  max-width: 640px;
+}
+
+form:not(.card) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+textarea,
+select {
+  padding: 10px;
+  font: inherit;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.item {
+  border-top: 1px solid #ddd;
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
