@@ -23,12 +23,12 @@ class ClaimData(BaseModel):
 
 
 def clean(data, user, db):
-    own_article(data.article_id, user, db)  # article apna hona chahiye
+    own_article(data.article_id, user, db)  # the article must belong to this user
     values = data.model_dump()
     values["text"] = data.text.strip()
     values["verdict"] = data.verdict or None
     if len(values["text"]) < 5:
-        raise HTTPException(400, "Claim bohat chhota hai")
+        raise HTTPException(400, "Claim is too short")
     return values
 
 
@@ -91,4 +91,4 @@ def edit_claim(claim_id: int, data: ClaimData,
 def delete_claim(claim_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.delete(own_claim(claim_id, user, db))
     db.commit()
-    return {"message": "Claim delete ho gaya"}
+    return {"message": "Claim deleted"}

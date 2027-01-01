@@ -28,17 +28,17 @@ export default function Profile({ user, onUpdate }) {
 
     function saveProfile(e) {
         e.preventDefault();
-        if (!form.name.trim() || !form.email.trim()) return setError("Saare fields bharen");
+        if (!form.name.trim() || !form.email.trim()) return setError("Please fill in all fields");
         run(async () => {
             onUpdate(await api("/profile", "PUT", form));
-            setSuccess("Profile update ho gayi");
+            setSuccess("Profile updated");
         });
     }
 
     function savePassword(e) {
         e.preventDefault();
         if (!password.current_password || password.new_password.length < 8) {
-            return setError("Purana password aur kam az kam 8 characters ka naya password likhen");
+            return setError("Enter your current password and a new one of at least 8 characters");
         }
         run(async () => {
             const data = await api("/profile/password", "PUT", password);
@@ -62,8 +62,8 @@ export default function Profile({ user, onUpdate }) {
 
             <h3>Settings: Change password</h3>
             <form onSubmit={savePassword} noValidate>
-                <input type="password" name="current_password" value={password.current_password} onChange={changePassword} placeholder="Purana password" />
-                <input type="password" name="new_password" value={password.new_password} onChange={changePassword} placeholder="Naya password" />
+                <input type="password" name="current_password" value={password.current_password} onChange={changePassword} placeholder="Current password" />
+                <input type="password" name="new_password" value={password.new_password} onChange={changePassword} placeholder="New password" />
                 <button disabled={loading}>Change password</button>
             </form>
         </div>

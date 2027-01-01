@@ -5,9 +5,9 @@ export default function Reports() {
         <Crud
             title="My Reports"
             path="/reports"
-            parent={{ key: "article_id", path: "/articles", label: "title", placeholder: "Article chunen" }}
+            parent={{ key: "article_id", path: "/articles", label: "title", placeholder: "Select an article" }}
             fields={[
-                { name: "summary", rows: 4, placeholder: "Summary (kam az kam 10 characters)" },
+                { name: "summary", rows: 4, placeholder: "Summary (at least 10 characters)" },
                 { name: "status", options: ["draft", "final"] },
             ]}
             filterField="status"

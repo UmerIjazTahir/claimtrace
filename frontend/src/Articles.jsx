@@ -43,8 +43,8 @@ export default function Articles() {
         e.target.value = "";
         if (!file) return;
         setError("");
-        if (!file.name.toLowerCase().endsWith(".txt")) return setError("Sirf .txt file chunen");
-        if (file.size > 20000) return setError("File 20 KB se choti ho");
+        if (!file.name.toLowerCase().endsWith(".txt")) return setError("Choose a .txt file only");
+        if (file.size > 20000) return setError("File must be smaller than 20 KB");
         const content = await file.text();
         setForm((f) => ({ ...f, content, input_type: "file", title: f.title || file.name.slice(0, -4) }));
     }
@@ -53,11 +53,11 @@ export default function Articles() {
         e.preventDefault();
         setError("");
         setSuccess("");
-        if (!form.title.trim() || !form.content.trim()) return setError("Title aur content bharen");
+        if (!form.title.trim() || !form.content.trim()) return setError("Enter a title and content");
         setSaving(true);
         try {
             await api(editId ? `/articles/${editId}` : "/articles", editId ? "PUT" : "POST", form);
-            setSuccess(editId ? "Article update ho gaya" : "Article add ho gaya");
+            setSuccess(editId ? "Article updated" : "Article added");
             reset();
             await load();
         } catch (err) {
@@ -76,7 +76,7 @@ export default function Articles() {
     }
 
     async function remove(a) {
-        if (!window.confirm(`"${a.title}" delete karna hai?`)) return;
+        if (!window.confirm(`Delete "${a.title}"?`)) return;
         setError("");
         setSuccess("");
         try {
@@ -97,7 +97,7 @@ export default function Articles() {
             <form onSubmit={save} noValidate>
                 <h3>{editId ? "Edit Article" : "Add Article"}</h3>
                 <input name="title" placeholder="Title" value={form.title} onChange={change} />
-                <textarea name="content" rows="5" placeholder="Article text (kam az kam 10 characters)" value={form.content} onChange={change} />
+                <textarea name="content" rows="5" placeholder="Article text (at least 10 characters)" value={form.content} onChange={change} />
                 <label>TXT file: <input type="file" accept=".txt" onChange={readFile} /></label>
                 <select name="input_type" value={form.input_type} onChange={change}>
                     <option value="text">Text</option>
@@ -128,7 +128,7 @@ export default function Articles() {
             </form>
 
             {loading && <p>Loading...</p>}
-            {!loading && list.length === 0 && <p>Koi article nahi mila</p>}
+            {!loading && list.length === 0 && <p>No articles found</p>}
             {list.map((a) => (
                 <div key={a.id} className="item">
                     <b>{a.title}</b>

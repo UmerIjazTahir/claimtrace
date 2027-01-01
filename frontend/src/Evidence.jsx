@@ -5,7 +5,7 @@ export default function Evidence() {
         <Crud
             title="My Evidence"
             path="/evidence"
-            parent={{ key: "claim_id", path: "/claims", label: "text", placeholder: "Claim chunen" }}
+            parent={{ key: "claim_id", path: "/claims", label: "text", placeholder: "Select a claim" }}
             fields={[
                 { name: "source_url", rows: 1, placeholder: "Source URL (https://...)" },
                 { name: "passage", rows: 4, placeholder: "Evidence passage" },

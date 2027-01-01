@@ -41,9 +41,9 @@ def change_password(data: PasswordData, user: User = Depends(get_current_user),
     current = data.current_password.encode()
     new = data.new_password.encode()
     if len(current) > 72 or not bcrypt.checkpw(current, user.password_hash.encode()):
-        raise HTTPException(400, "Purana password ghalat hai")
+        raise HTTPException(400, "Current password is wrong")
     if len(new) > 72:
         raise HTTPException(400, "Password is too long")
     user.password_hash = bcrypt.hashpw(new, bcrypt.gensalt()).decode()
     db.commit()
-    return {"message": "Password badal gaya"}
+    return {"message": "Password changed"}

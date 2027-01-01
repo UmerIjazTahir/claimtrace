@@ -44,7 +44,7 @@ def clean_report(data, user, db):
     values = data.model_dump()
     values["summary"] = data.summary.strip()
     if len(values["summary"]) < 10:
-        raise HTTPException(400, "Summary bohat chhoti hai")
+        raise HTTPException(400, "Summary is too short")
     return values
 
 
@@ -54,9 +54,9 @@ def clean_evidence(data, user, db):
     values["source_url"] = data.source_url.strip()
     values["passage"] = data.passage.strip()
     if not values["source_url"].startswith(("http://", "https://")):
-        raise HTTPException(400, "URL http:// ya https:// se shuru ho")
+        raise HTTPException(400, "URL must start with http:// or https://")
     if len(values["passage"]) < 10:
-        raise HTTPException(400, "Passage bohat chhota hai")
+        raise HTTPException(400, "Passage is too short")
     return values
 
 
@@ -123,7 +123,7 @@ def edit_report(report_id: int, data: ReportData,
 def delete_report(report_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.delete(own_report(report_id, user, db))
     db.commit()
-    return {"message": "Report delete ho gayi"}
+    return {"message": "Report deleted"}
 
 
 @evidence_router.get("")
@@ -167,4 +167,4 @@ def edit_evidence(evidence_id: int, data: EvidenceData,
 def delete_evidence(evidence_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.delete(own_evidence(evidence_id, user, db))
     db.commit()
-    return {"message": "Evidence delete ho gayi"}
+    return {"message": "Evidence deleted"}

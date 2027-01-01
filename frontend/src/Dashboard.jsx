@@ -18,7 +18,7 @@ export default function Dashboard({ user }) {
     return (
         <div className="dash">
             <h1>Welcome, {user.name}</h1>
-            <p className="muted">{user.role === "admin" ? "All users ka data" : "Aap ka data"}</p>
+            <p className="muted">{user.role === "admin" ? "Data of all users" : "Your data"}</p>
 
             <div className="stats">
                 {Object.entries(data.totals).map(([name, count]) => (
@@ -45,7 +45,7 @@ export default function Dashboard({ user }) {
 
                 <section>
                     <h3>Recent activity</h3>
-                    {data.activity.length === 0 && <p>Abhi koi activity nahi</p>}
+                    {data.activity.length === 0 && <p>No activity yet</p>}
                     {data.activity.map((a, i) => (
                         <div key={i} className="activity">
                             <small>{a.kind} · {a.date.slice(0, 10)}</small>
