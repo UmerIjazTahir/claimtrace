@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from admin import router as admin_router
+from articles import router as articles_router
 from auth import router as auth_router
 from user_profile import router as profile_router
 
@@ -18,7 +19,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(admin_router)
-
+app.include_router(articles_router)
 
 @app.get("/health")
 def health():
